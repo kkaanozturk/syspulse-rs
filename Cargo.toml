@@ -1,0 +1,11 @@
+[package]
+name = "syspulse-rs"
+version = "0.1.0"
+edition = "2021"
+authors = ["Suika <mevlitkaanozturk@gmail.com>"]
+description = "Cross-platform Linux & Windows system telemetry collector and Prometheus exporter"
+license = "MIT"
+
+[[bin]]
+name = "syspulse"
+path = "src/main.rs"
