@@ -39,15 +39,24 @@ impl DiskStats {
     }
 }
 
+#[derive(Debug, Clone, PartialEq)]
+pub struct NetworkStats {
+    pub interface: String,
+    pub rx_bytes: u64,
+    pub tx_bytes: u64,
+}
+
 #[derive(Debug, Clone)]
 pub struct HostSnapshot {
     pub hostname: String,
     pub os: String,
     pub arch: String,
+    pub uptime_secs: u64,
     pub timestamp_unix: u64,
     pub cpu: CpuStats,
     pub memory: MemoryStats,
     pub disks: Vec<DiskStats>,
+    pub network: Vec<NetworkStats>,
 }
 
 pub fn now_unix() -> u64 {
