@@ -1,5 +1,6 @@
 use crate::metrics::{CpuStats, DiskStats, MemoryStats, NetworkStats};
 use std::fs;
+use std::process::Command;
 
 pub fn parse_meminfo(raw: &str) -> MemoryStats {
     let mut total_kb: u64 = 0;
@@ -43,6 +44,49 @@ pub fn parse_uptime(raw: &str) -> u64 {
         .unwrap_or(0)
 }
 
+pub fn parse_net_dev(raw: &str) -> Vec<NetworkStats> {
+    let mut out = Vec::new();
+    for line in raw.lines().skip(2) {
+        if let Some((iface, rest)) = line.split_once(':') {
+            let iface = iface.trim();
+            if iface == "lo" || iface.is_empty() {
+                continue;
+            }
+            let cols: Vec<&str> = rest.split_whitespace().collect();
+            if cols.len() >= 9 {
+                let rx = cols[0].parse::<u64>().unwrap_or(0);
+                let tx = cols[8].parse::<u64>().unwrap_or(0);
+                out.push(NetworkStats {
+                    interface: iface.to_string(),
+                    rx_bytes: rx,
+                    tx_bytes: tx,
+                });
+            }
+        }
+    }
+    out
+}
+
+pub fn parse_df_output(raw: &str) -> Vec<DiskStats> {
+    let mut disks = Vec::new();
+    for line in raw.lines().skip(1) {
+        let cols: Vec<&str> = line.split_whitespace().collect();
+        if cols.len() >= 6 {
+            let total_kb = cols[1].parse::<u64>().unwrap_or(0);
+            let used_kb = cols[2].parse::<u64>().unwrap_or(0);
+            let mount = cols[5].to_string();
+            if total_kb > 0 {
+                disks.push(DiskStats {
+                    mount,
+                    total_gb: total_kb / (1024 * 1024),
+                    used_gb: used_kb / (1024 * 1024),
+                });
+            }
+        }
+    }
+    disks
+}
+
 pub fn collect_memory() -> MemoryStats {
     fs::read_to_string("/proc/meminfo")
         .map(|s| parse_meminfo(&s))
@@ -76,9 +120,17 @@ pub fn collect_uptime() -> u64 {
 }
 
 pub fn collect_disks() -> Vec<DiskStats> {
-    Vec::new()
+    Command::new("df")
+        .args(["-P", "-k", "-x", "tmpfs", "-x", "devtmpfs"])
+        .output()
+        .ok()
+        .and_then(|o| String::from_utf8(o.stdout).ok())
+        .map(|s| parse_df_output(&s))
+        .unwrap_or_default()
 }
 
 pub fn collect_network() -> Vec<NetworkStats> {
-    Vec::new()
+    fs::read_to_string("/proc/net/dev")
+        .map(|s| parse_net_dev(&s))
+        .unwrap_or_default()
 }
