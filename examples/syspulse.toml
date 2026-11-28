@@ -1,0 +1,8 @@
+# syspulse-rs threshold configuration
+[thresholds]
+cpu_warn = 70.0
+cpu_crit = 90.0
+mem_warn = 75.0
+mem_crit = 92.0
+disk_warn = 80.0
+disk_crit = 95.0
