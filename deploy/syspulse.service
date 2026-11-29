@@ -1,0 +1,18 @@
+[Unit]
+Description=syspulse-rs System Telemetry Exporter
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=syspulse
+ExecStart=/usr/local/bin/syspulse --serve 0.0.0.0:9108 --config /etc/syspulse/config.toml
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
