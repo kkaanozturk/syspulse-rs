@@ -1,0 +1,20 @@
+services:
+  syspulse:
+    build: .
+    container_name: syspulse-exporter
+    restart: unless-stopped
+    ports:
+      - "9108:9108"
+    read_only: true
+    volumes:
+      - ./examples/syspulse.toml:/etc/syspulse/config.toml:ro
+    command: ["--serve", "0.0.0.0:9108", "--config", "/etc/syspulse/config.toml"]
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: syspulse-prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro
