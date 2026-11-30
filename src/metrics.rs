@@ -59,6 +59,16 @@ pub struct HostSnapshot {
     pub network: Vec<NetworkStats>,
 }
 
+impl HostSnapshot {
+    pub fn total_rx_bytes(&self) -> u64 {
+        self.network.iter().map(|n| n.rx_bytes).sum()
+    }
+
+    pub fn total_tx_bytes(&self) -> u64 {
+        self.network.iter().map(|n| n.tx_bytes).sum()
+    }
+}
+
 pub fn now_unix() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
